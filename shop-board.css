@@ -1,0 +1,48 @@
+/* 입고 차량 현황판 (직원 전용) — 아임웹 로더: <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/s9aauto/s9c@main/shop-board.css"> */
+#s9board{--ink:#1A1D23;--sub:#4A5160;--mut:#5B6270;--line:#E3E6EB;--bg:#F4F5F7;--blue:#1F5FD6;--warn:#9A3A0C;
+  font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5}
+#s9board *{box-sizing:border-box}
+#s9board .sb-wrap{max-width:1400px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:14px}
+#s9board h1{margin:0;font-size:24px;font-weight:700}
+#s9board h2{margin:0;font-size:16px;font-weight:700}
+#s9board .sb-muted{color:var(--mut);font-size:13px;margin:0}
+#s9board .sb-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#s9board .sb-between{justify-content:space-between}
+#s9board .sb-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+#s9board button,#s9board select,#s9board input,#s9board textarea{font:inherit;color:inherit}
+#s9board .sb-btn{border:1px solid #CDD2DA;background:#fff;border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+#s9board .sb-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#s9board .sb-primary{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:500}
+#s9board .sb-pill{border:1px solid #CDD2DA;background:#fff;border-radius:999px;padding:6px 12px;min-height:34px;cursor:pointer;font-size:13px}
+#s9board .sb-pill.on{background:var(--blue);border-color:var(--blue);color:#fff}
+#s9board .sb-field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
+#s9board .sb-field input,#s9board .sb-field select,#s9board .sb-field textarea,#s9board .sb-sel{border:1px solid #CDD2DA;border-radius:8px;padding:8px 10px;min-height:40px;background:#fff;font-size:14px;color:var(--ink)}
+#s9board textarea{resize:vertical}
+#s9board .sb-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#s9board .sb-stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#s9board .sb-stat b{display:block;font-size:24px}
+#s9board .sb-stat.warn{background:#FFF4EC;border-color:#F3C9A8;color:var(--warn)}
+#s9board .sb-main{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+#s9board .sb-list{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:10px}
+#s9board .sb-detail{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:12px}
+#s9board .sb-tablebox{background:#fff;border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+#s9board table{width:100%;border-collapse:collapse;min-width:640px}
+#s9board th,#s9board td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+#s9board thead th{background:#EEF0F3;color:var(--sub);font-weight:500;font-size:12px;white-space:nowrap}
+#s9board tbody tr{cursor:pointer}
+#s9board tbody tr:hover{background:#F7F9FC}
+#s9board tbody tr.sel{background:#EAF1FF}
+#s9board .sb-chip{display:inline-block;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;white-space:nowrap}
+#s9board .sb-age{font-size:12px;color:var(--mut)}
+#s9board .sb-age.stale{color:var(--warn);font-weight:700}
+#s9board .sb-note{display:flex;gap:10px;padding:9px 0;border-top:1px solid #EEF0F3}
+#s9board .sb-note .d{font-size:12px;color:var(--mut);width:74px;flex-shrink:0}
+#s9board .sb-note .k{font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#EEF0F3;color:#3D4452}
+#s9board .sb-box{background:#F6F7F9;border-radius:8px;padding:10px 12px}
+#s9board .sb-groups{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+#s9board .sb-group{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:8px}
+#s9board .sb-item{text-align:left;background:#F6F7F9;border:0;border-radius:8px;padding:9px 12px;cursor:pointer;min-height:44px;width:100%}
+#s9board .sb-err{color:#B42318;font-size:13px;margin:0}
+#s9board .sb-ok{color:#1C6B3D;font-size:13px;margin:0}
+#s9board .sb-login{max-width:380px;margin:40px auto;display:flex;flex-direction:column;gap:12px}
+@media (max-width:640px){#s9board .sb-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
