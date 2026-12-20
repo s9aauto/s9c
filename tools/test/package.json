@@ -1,0 +1,11 @@
+{
+  "name": "s9c-equiv-test",
+  "private": true,
+  "type": "module",
+  "description": "S9C 로더 회귀 시험 (실제 크롬)",
+  "dependencies": {
+    "@supabase/supabase-js": "^2",
+    "acorn": "^8",
+    "puppeteer-core": "23.11.1"
+  }
+}
