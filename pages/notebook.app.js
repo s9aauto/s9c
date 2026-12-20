@@ -3,6 +3,7 @@
    ───────────────────────────────────────────────────────
    v4.8
    · 상단에 [관리자 페이지] 버튼 추가 — 설문 결과 전체 보기(s9c.co.kr/admin_s9c)를 새 창으로 연다
+     (헤더 오른쪽 위에 띄워서 제목 줄이 밀리지 않게 함 — 실제 수첩 화면에서 확인)
    ───────────────────────────────────────────────────────
    v4.7 (통합 업데이트 v1)
    · 점검진행 화면을 이 파일의 vBook 하나로 통일 (HTML의 인라인 점검진행·점검방식선택 제거)
@@ -2149,9 +2150,26 @@ function insertListSaveBtn(){
 }
 
 /* 관리자 페이지(설문 결과 전체 보기)로 가는 버튼 — v4.8
-   상단 헤더(.phone .brand)가 가로 배치면 오른쪽 끝에 붙이고, 아니면 헤더 오른쪽에 띄운다.
+   상단 헤더(.phone .brand)의 오른쪽 위에 띄운다. 자리를 차지하지 않으므로 제목 줄이 밀리지 않는다.
+   글자·로고와 겹치면(헤더 모양이 다를 때) 가로 배치에서는 오른쪽 끝에 끼워 넣고, 아니면 세로 가운데에 띄운다.
    헤더를 찾지 못하면 작업 목록 맨 위에 둔다. */
 const ADMIN_PAGE='https://s9c.co.kr/admin_s9c';
+function adminLinkOverlaps(brand,a){
+  try{
+    const ar=a.getBoundingClientRect();
+    if(!ar.width)return false;   // 헤더가 아직 안 보이는 상태면 판단하지 않는다
+    const rects=[];
+    const tw=document.createTreeWalker(brand,NodeFilter.SHOW_TEXT);
+    let n;
+    while((n=tw.nextNode())){
+      if(!n.nodeValue.trim()||a.contains(n))continue;
+      const r=document.createRange(); r.selectNodeContents(n);
+      Array.prototype.push.apply(rects,Array.from(r.getClientRects()));
+    }
+    brand.querySelectorAll('img,svg,.logo').forEach(e=>rects.push(e.getBoundingClientRect()));
+    return rects.some(r=>r.width&&!(r.right<=ar.left-4||r.left>=ar.right+4||r.bottom<=ar.top||r.top>=ar.bottom));
+  }catch(e){return false;}
+}
 function insertAdminLink(){
   if(document.getElementById('adminLink'))return;
   const a=document.createElement('a');
@@ -2163,13 +2181,17 @@ function insertAdminLink(){
   const brand=document.querySelector('.phone .brand');
   if(brand){
     const cs=getComputedStyle(brand);
-    if(String(cs.display).indexOf('flex')>=0&&String(cs.flexDirection).indexOf('column')<0){
-      a.style.marginLeft='auto'; a.style.alignSelf='center';
-    }else{
-      if(cs.position==='static')brand.style.position='relative';
-      a.style.position='absolute'; a.style.right='0'; a.style.top='50%'; a.style.transform='translateY(-50%)';
-    }
+    if(cs.position==='static')brand.style.position='relative';
+    a.style.position='absolute'; a.style.right='0'; a.style.top='0';
     brand.appendChild(a);
+    if(adminLinkOverlaps(brand,a)){
+      if(String(cs.display).indexOf('flex')>=0&&String(cs.flexDirection).indexOf('column')<0){
+        a.style.position='static'; a.style.right=''; a.style.top='';
+        a.style.marginLeft='auto'; a.style.alignSelf='center';
+      }else{
+        a.style.top='50%'; a.style.transform='translateY(-50%)';
+      }
+    }
     return;
   }
   const list=document.getElementById('mechList');

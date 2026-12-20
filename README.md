@@ -17,7 +17,7 @@
 | 점검 보고서 뷰어 v2 (고객용) | `/report?t=점검ID` | `pages/report.js` | `pages/report.app.js` | `pages/report.app.js` | 없음 |
 | 추가정비 동의 v3 (고객용) | `/approve?t=토큰` | `pages/approve.js` | `pages/approve.app.js` | `pages/approve.app.js` | 없음 |
 | 관리자 페이지 v1 (설문 결과 전체 보기) | `/admin_s9c` | `pages/admin_s9c.js` | `pages/admin_s9c.app.js` | `pages/admin_s9c.app.js` | 없음 |
-| 정비사 수첩 v4.8 (차량관리 시스템) | 수첩 페이지 | — (본체를 바로 부름) | `pages/notebook.app.js` | `pages/notebook.app.js` | 없음 |
+| 정비사 수첩 v4.8 (차량관리 시스템) | `/service_book` | — (본체를 바로 부름) | `pages/notebook.app.js` | `pages/notebook.app.js` | 없음 |
 | 입고 차량 현황판 (직원 전용, 로그인) | 메뉴 숨김 페이지 | — | `shop-board.css`, `shop-board.js` | 같은 파일 | 없음 |
 
 새 페이지는 `pages/<아임웹 주소 이름>.js` 로 추가하고 위 표에 한 줄 적습니다.
@@ -89,6 +89,8 @@ shop-board.css / .js   입고 차량 현황판 (루트에 그대로 — 아임�
 
 - 로더를 따로 둔 이유: jsDelivr 는 `@main` 파일을 방문자 브라우저에 7일 동안 저장하게 합니다. 로더가 본체를 10분마다 바뀌는 주소로 부르므로, 고친 내용이 이미 다녀간 사람에게도 10분 안에 보입니다.
 - 4개 페이지(`check_point` · `km_check` · `maintenance` · `warning_lights`)의 본체는 **원본 HTML 을 한 글자도 바꾸지 않고** 담은 것입니다. 본체가 원본을 자리 div 안에 그대로 넣고 `<script>` 를 원본 순서대로 실행하므로, 전역 함수와 인라인 `onclick` 이 예전과 똑같이 동작합니다.
+- 원본은 **아임웹에서 운영 중인 판**입니다. `check_point` · `km_check` 는 2026-12-01 운영 판 기준(고객방문 → 점검리스트로 넘길 때 주소로도 정보 전달, 점검 화면 아래 빌드 표시 2612b)이고, 운영 중인 스크립트와 글자 단위로 같은지 확인했습니다.
+- **아임웹을 이 저장소 링크로 바꾼 뒤에는 이 저장소에서만 고칩니다.** 아임웹 코드 위젯이나 Supabase Storage 의 예전 파일을 직접 고치면 여기와 어긋납니다. 어긋난 것을 발견하면 먼저 운영 판을 여기에 맞춘 뒤 작업합니다.
 - 원본에서 바꾼 곳 (2026-12-20)
   - `check_point`: 정비사 비밀번호를 코드에 두지 않고 `mechPw` 설정에서 읽음(2줄)
   - `km_check`: 내차관리 열람 키를 코드에 두지 않고 `careKey` 설정에서 읽음(1줄), 주석 속 예시 차량번호를 가짜 번호로(1줄)
@@ -105,6 +107,7 @@ shop-board.css / .js   입고 차량 현황판 (루트에 그대로 — 아임�
    ```
 3. `python3 tools/check_secrets.py` → (권장) 회귀 시험 → `git commit` → `git push`
 4. **5분쯤 뒤** 퍼지 주소를 브라우저로 한 번 열기 (push 직후에 열면 jsDelivr 가 예전 내용을 다시 저장합니다)
+   - 퍼지한 뒤에도 예전 내용이 나오면 한 번 더 엽니다. `@main` 주소와 `@<커밋 번호>` 주소의 내용이 같으면 반영된 것입니다.
    - `https://purge.jsdelivr.net/gh/s9aauto/s9c@main/pages/<이름>.app.js`
 5. 최대 10분 안에 방문자 화면에 반영
 
