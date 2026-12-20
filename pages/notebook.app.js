@@ -1,5 +1,8 @@
 /* ═══════════════════════════════════════════════════════
-   S9 MOTORS 차량관리 시스템 — s9c-app.js (v4.7)
+   S9 MOTORS 차량관리 시스템 — s9c-app.js (v4.8)
+   ───────────────────────────────────────────────────────
+   v4.8
+   · 상단에 [관리자 페이지] 버튼 추가 — 설문 결과 전체 보기(s9c.co.kr/admin_s9c)를 새 창으로 연다
    ───────────────────────────────────────────────────────
    v4.7 (통합 업데이트 v1)
    · 점검진행 화면을 이 파일의 vBook 하나로 통일 (HTML의 인라인 점검진행·점검방식선택 제거)
@@ -2145,6 +2148,37 @@ function insertListSaveBtn(){
   si.appendChild(b);
 }
 
+/* 관리자 페이지(설문 결과 전체 보기)로 가는 버튼 — v4.8
+   상단 헤더(.phone .brand)가 가로 배치면 오른쪽 끝에 붙이고, 아니면 헤더 오른쪽에 띄운다.
+   헤더를 찾지 못하면 작업 목록 맨 위에 둔다. */
+const ADMIN_PAGE='https://s9c.co.kr/admin_s9c';
+function insertAdminLink(){
+  if(document.getElementById('adminLink'))return;
+  const a=document.createElement('a');
+  a.id='adminLink'; a.href=ADMIN_PAGE; a.target='_blank'; a.rel='noopener';
+  a.textContent='관리자 페이지';
+  a.title='설문 결과 전체 보기 (관리자 페이지)';
+  a.style.cssText='flex:none;display:inline-block;padding:6px 11px;border-radius:99px;background:#8A6A1F;color:#fff;'
+    +'font-size:11.5px;font-weight:700;line-height:1.3;letter-spacing:0;text-decoration:none;white-space:nowrap';
+  const brand=document.querySelector('.phone .brand');
+  if(brand){
+    const cs=getComputedStyle(brand);
+    if(String(cs.display).indexOf('flex')>=0&&String(cs.flexDirection).indexOf('column')<0){
+      a.style.marginLeft='auto'; a.style.alignSelf='center';
+    }else{
+      if(cs.position==='static')brand.style.position='relative';
+      a.style.position='absolute'; a.style.right='0'; a.style.top='50%'; a.style.transform='translateY(-50%)';
+    }
+    brand.appendChild(a);
+    return;
+  }
+  const list=document.getElementById('mechList');
+  if(list){
+    a.style.display='block'; a.style.textAlign='center'; a.style.margin='0 0 10px'; a.style.padding='10px';
+    list.insertBefore(a,list.firstChild);
+  }
+}
+
 /* 상세 화면 입력 시 자동 저장 (2초 묶음) */
 (function(){
   const md=document.getElementById('mechDetail');
@@ -2168,6 +2202,7 @@ try{
   insertListSaveBtn();
   renderSupaCard();
   setupNav();
+  try{insertAdminLink();}catch(e){console.warn('관리자 페이지 버튼:',e);}
   renderBook();
   const fd=document.getElementById('fDate'); if(fd&&!fd.value)fd.value=todayStr;
   updateSaveInfo();
@@ -2185,7 +2220,7 @@ try{
   window.addEventListener('focus',()=>pullNow());
 
   const vb=document.getElementById('verBadge');
-  if(vb){vb.textContent='· v4.7 준비완료';vb.style.color='#6CE9A6';}
+  if(vb){vb.textContent='· v4.8 준비완료';vb.style.color='#6CE9A6';}
 }catch(e){
   const vb=document.getElementById('verBadge');
   if(vb){vb.textContent='· v4.0 오류: '+e.message;vb.style.color='#FF7A70';}

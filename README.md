@@ -17,7 +17,7 @@
 | 점검 보고서 뷰어 v2 (고객용) | `/report?t=점검ID` | `pages/report.js` | `pages/report.app.js` | `pages/report.app.js` | 없음 |
 | 추가정비 동의 v3 (고객용) | `/approve?t=토큰` | `pages/approve.js` | `pages/approve.app.js` | `pages/approve.app.js` | 없음 |
 | 관리자 페이지 v1 (설문 결과 전체 보기) | `/admin_s9c` | `pages/admin_s9c.js` | `pages/admin_s9c.app.js` | `pages/admin_s9c.app.js` | 없음 |
-| 정비사 수첩 v4.7 (차량관리 시스템) | 수첩 페이지 | — (본체를 바로 부름) | `pages/notebook.app.js` | `pages/notebook.app.js` | 없음 |
+| 정비사 수첩 v4.8 (차량관리 시스템) | 수첩 페이지 | — (본체를 바로 부름) | `pages/notebook.app.js` | `pages/notebook.app.js` | 없음 |
 | 입고 차량 현황판 (직원 전용, 로그인) | 메뉴 숨김 페이지 | — | `shop-board.css`, `shop-board.js` | 같은 파일 | 없음 |
 
 새 페이지는 `pages/<아임웹 주소 이름>.js` 로 추가하고 위 표에 한 줄 적습니다.
@@ -59,7 +59,7 @@
 
 정비사 수첩 — 화면 뼈대(HTML)는 아직 아임웹 코드 위젯에 있습니다. 위젯 안의 스크립트 주소 한 줄만 바꿉니다.
 ```html
-<script src="https://cdn.jsdelivr.net/gh/s9aauto/s9c@main/pages/notebook.app.js?v=47"></script>
+<script src="https://cdn.jsdelivr.net/gh/s9aauto/s9c@main/pages/notebook.app.js?v=48"></script>
 ```
 - 수첩은 로더 없이 본체를 바로 부릅니다(지금과 같은 실행 순서). 그래서 고친 내용을 바로 보이게 하려면 예전처럼 끝의 `?v=` 숫자를 올립니다.
 - 위젯의 화면 뼈대를 이 저장소로 옮기면 다른 페이지처럼 2줄이 됩니다(할 일).
