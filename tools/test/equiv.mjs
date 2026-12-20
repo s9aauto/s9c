@@ -10,7 +10,7 @@ import * as acorn from 'acorn';
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
-const CFG = { mechPw: '13572468', careKey: '0000' };            // 시험용 가짜 값 (실제 값은 아임웹 위젯에만 있음)
+const CFG = { mechPw: '13572468', careKey: '0000', adminPw: '24681357' };            // 시험용 가짜 값 (실제 값은 아임웹 위젯에만 있음)
 const SUPA = 'https://sdzcpjogqvhqkrbvzoxx.supabase.co';
 const CDN = 'https://cdn.jsdelivr.net/gh/s9aauto/s9c@main/';
 const UMD = fs.readFileSync(createRequire(import.meta.url).resolve('@supabase/supabase-js/dist/umd/supabase.js'), 'utf8');
@@ -25,10 +25,14 @@ const ROOTDIV = {
   report: '<div id="s9report" style="min-height:60vh">보고서를 불러오는 중...</div>',
   approve: '<div id="s9approve" style="min-height:60vh">안내를 불러오는 중...</div>',
   admin_s9c: '<div id="s9admin" style="min-height:70vh">관리자 페이지를 불러오는 중...</div>',
+  // 방문 관리자: 화면 틀은 아임웹에 있으므로 시험용 대역 화면(fixtures) + 설정 자리 div 를 쓴다
+  visit_admin: fs.readFileSync(REPO + 'tools/test/fixtures/visit_admin.html', 'utf8') + '\n<div id="s9-visit_admin" data-cfg=\'' + attr(JSON.stringify({ adminPw: CFG.adminPw })) + '\' style="display:none"></div>',
 };
-const NEED = { check_point: ['mechPw'], km_check: ['careKey'], maintenance: [], warning_lights: [] };
-const URLS = { check_point: '/check_point', km_check: '/km_check', maintenance: '/maintenance', warning_lights: '/warning_lights',
-  report: '/report?t=demo', approve: '/approve?t=abc123', admin_s9c: '/admin_s9c' };
+const NEED = { check_point: ['mechPw'], km_check: ['careKey'], maintenance: [], warning_lights: [], index: [] };
+// id 가 없는 화면은 여기 적은 요소들의 위치·크기를 비교한다
+const GEO_SEL = { index: '.s9-topbar, .s9-topbar .s9brand img, .s9-topbar .s9nav a, .s9-topbar .s9auth a, .wrap, .wrap header, .wordmark-ko, .tagline, .gauge, .lede, .menu, .card, .card .icon, .card .title, .card .desc, .card .arrow, .wrap footer' };
+const URLS = { index: '/', check_point: '/check_point', km_check: '/km_check', maintenance: '/maintenance', warning_lights: '/warning_lights',
+  report: '/report?t=demo', approve: '/approve?t=abc123', admin_s9c: '/admin_s9c', visit_admin: '/visit_admin' };
 
 function widgetA(name) {                       // 코드 위젯에 통째로 붙이는 방식
   if (ROOTDIV[name]) return ROOTDIV[name] + '\n<script src="' + CDN + 'pages/' + name + '.app.js"></script>';
@@ -93,7 +97,7 @@ const INIT = (BASE) => {
   let s = 123456789; Math.random = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
 };
 
-const SNAP = (name) => {
+const SNAP = (name, geoSel) => {
   const src = document.getElementById('widget');
   const w = src.cloneNode(true);
   const slot = w.querySelector('#s9-' + name);
@@ -117,6 +121,8 @@ const SNAP = (name) => {
     geo: all.filter(e => e.id && e.id !== 's9-' + name).map(e => { const r = e.getBoundingClientRect(); return [e.id, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; }),
     page: [document.documentElement.scrollWidth, document.documentElement.scrollHeight],
     vis: all.filter(e => e.id && e.id !== 's9-' + name).map(e => e.id + ':' + getComputedStyle(e).display),
+    geo2: geoSel ? [...src.querySelectorAll(geoSel)].map(e => { const r = e.getBoundingClientRect(); return [e.tagName + '.' + String(e.className).split(' ')[0], Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), getComputedStyle(e).display]; }) : [],
+    bodyCss: (cs => [cs.display, cs.flexDirection, cs.alignItems, cs.backgroundColor, cs.color])(getComputedStyle(document.body)),
   };
 };
 
@@ -143,6 +149,11 @@ const click = async (page, sel) => { await page.waitForSelector(sel, { visible: 
 const inShadow = (page, host, fn, ...args) => page.evaluate((host, fn, args) => (new Function('root', 'args', 'return (' + fn + ')(root, ...args)'))(document.querySelector(host).shadowRoot, args), host, fn.toString(), args);
 
 const FLOWS = {
+  async index(page, S) {
+    await page.waitForSelector('.menu .card', { timeout: 20000 }); await settle(page); await S('처음 화면');
+    await page.evaluate(() => window.scrollTo(0, 400)); await sleep(250); await S('스크롤 뒤(상단바 고정)');
+    await page.hover('.menu .card:nth-child(2)'); await sleep(350); await S('카드에 마우스 올림');
+  },
   async check_point(page, S, opt) {
     await page.waitForSelector('#f-plate', { timeout: 20000 }); await settle(page); await S('처음 화면');
     for (const [id, v] of [['f-plate', '12가 3456'], ['f-brand', '벤츠'], ['f-model', 'cls 350'], ['f-km', '85000'], ['f-name', '홍길동'], ['f-phone', '010-0000-0000']]) await type(page, '#' + id, v);
@@ -192,6 +203,16 @@ const FLOWS = {
     await settle(page); await S('안내 화면');
     await page.evaluate(() => document.querySelector('#s9approve button').click()); await settle(page); await S('동의 누른 뒤');
   },
+  async visit_admin(page, S) {
+    await page.waitForFunction(() => window.__S9_VISITADMIN_BUILD, { timeout: 20000 }); await settle(page); await S('접속 화면');
+    await type(page, '#gate-pw', '000000'); await click(page, '#gate-btn'); await sleep(100); await S('틀린 비밀번호');
+    await type(page, '#gate-pw', CFG.adminPw); await click(page, '#gate-btn'); await settle(page); await S('대시보드');
+    await click(page, '#tab-rec'); await sleep(100); await S('설문 기록');
+    await page.evaluate(() => openRec(1)); await sleep(80);
+    await page.evaluate(async () => { document.getElementById('er-memo').value = '시험 메모'; await saveRec(1); }); await settle(page); await S('설문 메모 저장');
+    await click(page, '#tab-veh'); await sleep(100);
+    await page.evaluate(async () => { window.confirm = () => true; await delVeh(12); }); await settle(page); await S('등록 고객 삭제');
+  },
   async admin_s9c(page, S) {
     await page.waitForFunction(() => { const h = document.getElementById('s9admin'); return h && h.shadowRoot && h.shadowRoot.querySelector('[data-el="code"]'); }, { timeout: 20000 });
     await settle(page); await S('접속 화면');
@@ -207,6 +228,11 @@ async function run(browser, name, variant, vp) {
   await page.emulateTimezone('Asia/Seoul');
   await page.evaluateOnNewDocument(INIT, BASE_MS);
   const store = new Map(), reqs = [], errors = [], other = [];
+  if (name === 'visit_admin') {           // 지어낸 설문 3건 · 등록 고객 2명
+    const rec = (id, plate, nm, a) => ({ id, ts: new Date(BASE_MS - id * 86400000 * 20).toISOString(), info: { plate, brand: 'BMW', model: '520d', km: '80000', name: nm, phone: '010-0000-0000', gender: '남성', age: '40대' }, answers: a, type: '장기관리 · 직접결정형', body: '', recos: [] });
+    store.set('s9-records', JSON.stringify([rec(1, '12가3456', '홍길동', [0, 0, 0, 0, 0, 0, 0, 0, 0]), rec(2, '34나5678', '김철수', [1, 1, 1, 1, 1, 1, 1, 1, 1]), rec(3, '12가3456', '홍길동', [2, 0, 2, 2, 0, 0, 1, 2, 3])]));
+    store.set('s9-vehicles', JSON.stringify([{ id: 11, plate: '12가3456', model: 'BMW 520d', name: '홍길동', phone: '010-0000-0000', gender: '남성', age: '40대', memo: '', createdAt: BASE_MS }, { id: 12, plate: '34나5678', model: '벤츠 C200', name: '김철수', phone: '010-0000-0000', gender: '남성', age: '50대', memo: '세차 금지', createdAt: BASE_MS }]));
+  }
   const late = variant === 'C', noCfg = variant === 'D';
   const widget = variant === 'A' ? widgetA(name) : widgetB(name, !noCfg);
   await page.setRequestInterception(true);
@@ -240,7 +266,7 @@ async function run(browser, name, variant, vp) {
   // 화면 전환 애니메이션이 끝난 뒤에 찍는다 (도중에 찍으면 1px 씩 어긋남)
   const S = async label => {
     await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))), new Promise(r => setTimeout(r, 3000))]));
-    snaps.push([label, await page.evaluate(SNAP, name)]);
+    snaps.push([label, await page.evaluate(SNAP, name, GEO_SEL[name] || '')]);
   };
   let flowError = null;
   await page.goto('https://s9c.co.kr' + URLS[name], { waitUntil: 'load' });
@@ -274,7 +300,7 @@ function compare(tag, A, B, opt = {}) {
   check(tag + ' 화면 수 같음', A.snaps.length === B.snaps.length, A.snaps.length + ' vs ' + B.snaps.length);
   for (let i = 0; i < Math.min(A.snaps.length, B.snaps.length); i++) {
     const [la, a] = A.snaps[i], [, b] = B.snaps[i];
-    for (const f of ['html', 'values', 'shadow', 'bodyExtra', 'head', 'title', 'ls', 'geo', 'page', 'vis']) {
+    for (const f of ['html', 'values', 'shadow', 'bodyExtra', 'head', 'title', 'ls', 'geo', 'geo2', 'bodyCss', 'page', 'vis']) {
       if (opt.skip && opt.skip.includes(f)) continue;
       const sa = JSON.stringify(a[f]), sb = JSON.stringify(b[f]);
       check(tag + ' [' + la + '] ' + f, sa === sb, sa === sb ? '' : firstDiff(sa, sb));

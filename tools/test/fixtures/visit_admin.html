@@ -1,0 +1,17 @@
+<!-- 시험용 대역 화면 — 실제 화면 틀·스타일은 아임웹 /visit_admin 코드 위젯에 있습니다.
+     pages/visit_admin.app.js 가 찾는 id 와 버튼만 갖춘 최소 뼈대입니다(회귀 시험 전용). -->
+<div id="gate" style="display:none"><input id="gate-pw" type="password"><button id="gate-btn" onclick="adminLogin()">들어가기</button><p id="gate-err" style="display:none">비밀번호가 올바르지 않습니다.</p></div>
+<div id="app" style="display:none">
+  <button id="tab-dash" onclick="showTab('dash')">대시보드</button><button id="tab-rec" onclick="showTab('rec')">설문 기록</button><button id="tab-veh" onclick="showTab('veh')">등록 고객</button>
+  <div id="load-stat"></div>
+  <div id="sec-dash">
+    <div id="period-row"><button class="chip on" data-p="all" onclick="setPeriod('all')">전체</button><button class="chip" data-p="30" onclick="setPeriod('30')">30일</button><button class="chip" data-p="90" onclick="setPeriod('90')">90일</button><button class="chip" data-p="year" onclick="setPeriod('year')">올해</button></div>
+    <div id="kpis"></div>
+    <canvas id="cv-visit"></canvas><div id="tb-visit"></div><canvas id="cv-gender"></canvas><div id="tb-gender"></div><canvas id="cv-age"></canvas><div id="tb-age"></div>
+    <canvas id="cv-type"></canvas><div id="tb-type"></div><canvas id="cv-month"></canvas><div id="tb-month"></div><canvas id="cv-brand"></canvas><div id="tb-brand"></div>
+    <select id="q-sel" onchange="pickQ(this.value)"></select><div id="q-title"></div><canvas id="cv-q"></canvas><div id="tb-q"></div>
+  </div>
+  <div id="sec-rec"><input id="rec-q" oninput="recSearch(this.value)"><span id="rec-count"></span><div id="rec-listwrap"><div id="rec-list"></div></div><div id="rec-detail"></div></div>
+  <div id="sec-veh"><input id="veh-q" oninput="vehSearch(this.value)"><span id="veh-count"></span><div id="veh-listwrap"><div id="veh-list"></div></div><div id="veh-detail"></div></div>
+</div>
+<div id="toast" class="toast"></div>

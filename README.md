@@ -10,6 +10,7 @@
 
 | 페이지 | 아임웹 주소 | 아임웹이 부르는 파일(로더) | 본체 | 고칠 파일 | 설정(키) |
 |---|---|---|---|---|---|
+| 메인 (차량관리 시스템 첫 화면 · 상단바) | `/` | `pages/index.js` | `pages/index.app.js` | `src/index.html` | 없음 |
 | 고객방문 v10 (설문 · 정비사 페이지 · 상담 카드) | `/check_point` | `pages/check_point.js` | `pages/check_point.app.js` | `src/check_point.html` | `mechPw` |
 | 주행거리별 체크리스트 (차량관리 점검 시스템) | `/km_check` | `pages/km_check.js` | `pages/km_check.app.js` | `src/km_check.html` | `careKey` |
 | 내 차 관리하기 v11 | `/maintenance` | `pages/maintenance.js` | `pages/maintenance.app.js` | `src/maintenance.html` | 없음 |
@@ -17,6 +18,7 @@
 | 점검 보고서 뷰어 v2 (고객용) | `/report?t=점검ID` | `pages/report.js` | `pages/report.app.js` | `pages/report.app.js` | 없음 |
 | 추가정비 동의 v3 (고객용) | `/approve?t=토큰` | `pages/approve.js` | `pages/approve.app.js` | `pages/approve.app.js` | 없음 |
 | 관리자 페이지 v1 (설문 결과 전체 보기) | `/admin_s9c` | `pages/admin_s9c.js` | `pages/admin_s9c.app.js` | `pages/admin_s9c.app.js` | 없음 |
+| 고객 방문 관리자 va2 (회원 전용) | `/visit_admin` | `pages/visit_admin.js` | `pages/visit_admin.app.js` | `pages/visit_admin.app.js` | `adminPw` |
 | 정비사 수첩 v4.8 (차량관리 시스템) | `/service_book` | — (본체를 바로 부름) | `pages/notebook.app.js` | `pages/notebook.app.js` | 없음 |
 | 입고 차량 현황판 (직원 전용, 로그인) | 메뉴 숨김 페이지 | — | `shop-board.css`, `shop-board.js` | 같은 파일 | 없음 |
 
@@ -29,7 +31,7 @@
 <div id="s9-maintenance"></div>
 <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9c@main/pages/maintenance.js"></script>
 ```
-`maintenance` 자리에 `warning_lights` 를 넣으면 경고등 페이지입니다.
+`maintenance` 자리에 `warning_lights` 를 넣으면 경고등 페이지, `index` 를 넣으면 메인입니다.
 
 키가 있는 페이지 — 3줄 (키는 자리 div 와 설정 줄 두 곳에 같이 넣습니다. 아임웹이 한쪽을 지워도 동작)
 ```html
@@ -57,6 +59,13 @@
 <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9c@main/pages/admin_s9c.js"></script>
 ```
 
+고객 방문 관리자 — 화면 뼈대(HTML)는 아임웹 코드 위젯에 있습니다. 위젯 안의 예전 스크립트 줄(`app-assets/visitadmin.js`)을 아래 3줄로 바꿉니다.
+```html
+<div id="s9-visit_admin" data-cfg='{"adminPw":"(값)"}' style="display:none"></div>
+<script>window.S9_CFG=Object.assign(window.S9_CFG||{},{"adminPw":"(값)"});</script>
+<script src="https://cdn.jsdelivr.net/gh/s9aauto/s9c@main/pages/visit_admin.js"></script>
+```
+
 정비사 수첩 — 화면 뼈대(HTML)는 아직 아임웹 코드 위젯에 있습니다. 위젯 안의 스크립트 주소 한 줄만 바꿉니다.
 ```html
 <script src="https://cdn.jsdelivr.net/gh/s9aauto/s9c@main/pages/notebook.app.js?v=48"></script>
@@ -70,6 +79,7 @@
 |---|---|---|---|
 | `mechPw` | 고객방문 `/check_point` | 정비사 페이지 비밀번호 | 설문은 그대로 되고 정비사 로그인만 되지 않음. 6초 뒤 로그인 오류 문구가 "설정이 없습니다"로 바뀜 |
 | `careKey` | 점검 `/km_check` | 내차관리 기록 열람 키 | 점검은 그대로 되고 내차관리 기록 연동만 빠짐. 6초 뒤 화면 위에 안내 띠 |
+| `adminPw` | 고객 방문 관리자 `/visit_admin` | 관리자 화면 비밀번호 | 어떤 값을 넣어도 들어갈 수 없음. 접속 화면에 "설정이 없습니다" 문구 |
 
 - 값은 **아임웹 코드 위젯에만** 둡니다. 키를 바꿀 때는 서버(Supabase)와 아임웹 위젯만 바꾸면 되고 저장소는 그대로입니다.
 - 이 README 와 파일 머리말의 예시는 반드시 `(값)` 으로 적습니다. 실제 값을 적으면 `tools/check_secrets.py` 가 막습니다.
@@ -80,26 +90,28 @@
 ```
 pages/<이름>.js        로더 — 아임웹이 부르는 파일. 본체를 10분마다 바뀌는 주소(?t=)로 불러옴. 고치지 않음
 pages/<이름>.app.js    본체 — 화면·스타일·동작
-src/<이름>.html        화면 전체가 코드 위젯에 있던 4개 페이지의 원본 (비밀값만 뺀 것, 줄바꿈 CRLF 그대로)
+src/<이름>.html        화면 전체가 코드 위젯에 있던 5개 페이지의 원본 (비밀값만 뺀 것, 줄바꿈 CRLF 그대로)
 tools/build_page.py    src/<이름>.html → pages/<이름>.app.js (+ 로더)
 tools/check_secrets.py 공개하면 안 되는 값이 있는지 점검
 tools/test/equiv.mjs   회귀 시험 — 통째로 붙였을 때와 로더로 불렀을 때를 실제 크롬에서 대조
+tools/test/fixtures/   화면 틀이 아임웹에 남아 있는 페이지(방문 관리자)의 시험용 대역 화면
 shop-board.css / .js   입고 차량 현황판 (루트에 그대로 — 아임웹이 이 주소를 부르고 있음)
 ```
 
 - 로더를 따로 둔 이유: jsDelivr 는 `@main` 파일을 방문자 브라우저에 7일 동안 저장하게 합니다. 로더가 본체를 10분마다 바뀌는 주소로 부르므로, 고친 내용이 이미 다녀간 사람에게도 10분 안에 보입니다.
-- 4개 페이지(`check_point` · `km_check` · `maintenance` · `warning_lights`)의 본체는 **원본 HTML 을 한 글자도 바꾸지 않고** 담은 것입니다. 본체가 원본을 자리 div 안에 그대로 넣고 `<script>` 를 원본 순서대로 실행하므로, 전역 함수와 인라인 `onclick` 이 예전과 똑같이 동작합니다.
+- 5개 페이지(`index` · `check_point` · `km_check` · `maintenance` · `warning_lights`)의 본체는 **원본 HTML 을 한 글자도 바꾸지 않고** 담은 것입니다. 본체가 원본을 자리 div 안에 그대로 넣고 `<script>` 를 원본 순서대로 실행하므로, 전역 함수와 인라인 `onclick` 이 예전과 똑같이 동작합니다.
 - 원본은 **아임웹에서 운영 중인 판**입니다. `check_point` · `km_check` 는 2026-12-01 운영 판 기준(고객방문 → 점검리스트로 넘길 때 주소로도 정보 전달, 점검 화면 아래 빌드 표시 2612b)이고, 운영 중인 스크립트와 글자 단위로 같은지 확인했습니다.
 - **아임웹을 이 저장소 링크로 바꾼 뒤에는 이 저장소에서만 고칩니다.** 아임웹 코드 위젯이나 Supabase Storage 의 예전 파일을 직접 고치면 여기와 어긋납니다. 어긋난 것을 발견하면 먼저 운영 판을 여기에 맞춘 뒤 작업합니다.
 - 원본에서 바꾼 곳 (2026-12-20)
   - `check_point`: 정비사 비밀번호를 코드에 두지 않고 `mechPw` 설정에서 읽음(2줄)
   - `km_check`: 내차관리 열람 키를 코드에 두지 않고 `careKey` 설정에서 읽음(1줄), 주석 속 예시 차량번호를 가짜 번호로(1줄)
   - `notebook.app.js`: AI 인식 예시 문구 속 차량번호를 가짜 번호로(1줄)
-  - `maintenance` · `warning_lights` · `report` · `approve` · `admin_s9c`: 바꾼 곳 없음
+  - `index` · `maintenance` · `warning_lights` · `report` · `approve` · `admin_s9c`: 바꾼 곳 없음
+  - `visit_admin` (2026-12-21, va1 → va2): 운영 중이던 줄인 판을 읽기 좋게 편 뒤(뜻이 같은지 확인) ① 관리자 비밀번호를 코드에서 빼고 `adminPw` 설정에서 읽음 ② 저장·삭제 직전에 서버에서 최신 목록을 읽지 못하면 저장하지 않음 ③ 이미 지워진 기록은 서버에 다시 쓰지 않음
 
 ## 수정 → 반영 순서
 
-화면 전체가 `src/` 에 있는 페이지 (check_point · km_check · maintenance · warning_lights)
+화면 전체가 `src/` 에 있는 페이지 (index · check_point · km_check · maintenance · warning_lights)
 1. `src/<이름>.html` 수정 (본체 `pages/<이름>.app.js` 는 직접 고치지 않습니다)
 2. 본체 다시 만들기 — 각 본체 파일 맨 위 머리말에 그 페이지의 명령이 적혀 있습니다
    ```
@@ -111,7 +123,7 @@ shop-board.css / .js   입고 차량 현황판 (루트에 그대로 — 아임�
    - `https://purge.jsdelivr.net/gh/s9aauto/s9c@main/pages/<이름>.app.js`
 5. 최대 10분 안에 방문자 화면에 반영
 
-JS 파일 하나로 된 페이지 (report · approve · admin_s9c)
+JS 파일 하나로 된 페이지 (report · approve · admin_s9c · visit_admin)
 1. `pages/<이름>.app.js` 수정 → `python3 tools/check_secrets.py` → commit → push
 2. 5분쯤 뒤 `https://purge.jsdelivr.net/gh/s9aauto/s9c@main/pages/<이름>.app.js` 열기
 

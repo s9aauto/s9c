@@ -7,7 +7,7 @@
        src/<이름>.html  →  pages/<이름>.app.js (본체) + pages/<이름>.js (로더)
 
   ② 이미 JS 파일 하나로 되어 있는 페이지 (본체는 pages/<이름>.app.js 에 그대로 두고 로더만 만듦)
-     python3 tools/build_page.py loader <이름> <자리 id> "<설명>" --page </아임웹 주소> [--inner "<불러오는 중 문구>"] [--style "<자리 div 스타일>"]
+     python3 tools/build_page.py loader <이름> <자리 id> "<설명>" --page </아임웹 주소> [--inner "<불러오는 중 문구>"] [--style "<자리 div 스타일>"] [--need 설정이름=설명 ...]
        →  pages/<이름>.js (로더)
 
  · 원본 HTML 은 한 글자도 바꾸지 않고 문자열로 담습니다(백틱 · ${ · 역슬래시만 이스케이프).
@@ -174,6 +174,7 @@ def main():
     l = sub.add_parser('loader')
     l.add_argument('name'); l.add_argument('slot'); l.add_argument('desc'); l.add_argument('--page', required=True)
     l.add_argument('--inner', default=''); l.add_argument('--style', default='')
+    l.add_argument('--need', action='append', default=[])   # 본체가 아임웹 위젯에서 읽는 설정 (이름=설명)
     a = ap.parse_args()
     cmd = 'python3 tools/build_page.py ' + ' '.join(json.dumps(x, ensure_ascii=False) if (' ' in x or '=' in x or '#' in x) else x for x in sys.argv[1:])
 
@@ -182,10 +183,13 @@ def main():
         if not os.path.exists(body):
             sys.exit('멈춤: pages/%s.app.js 가 없습니다' % a.name)
         check_secrets([body])
-        stub = '\n'.join('     ' + s for s in stub_lines(a.slot, [], a.name, a.inner, (' style="%s"' % a.style) if a.style else ''))
+        lneed = [x.split('=', 1) for x in a.need]
+        stub = '\n'.join('     ' + s for s in stub_lines(a.slot, lneed, a.name, a.inner, (' style="%s"' % a.style) if a.style else ''))
         write(os.path.join(ROOT, 'pages', a.name + '.js'), fill(
             LOADER, DESC=a.desc, PAGE=a.page, STUB=stub, NAME=a.name, SLOT=a.slot, CDN=CDN,
-            EDITNOTE=' 고칠 때는 그 파일을 고칩니다.', NEEDNOTE=''))
+            EDITNOTE=' 고칠 때는 그 파일을 고칩니다.',
+            NEEDNOTE=('\n   · 비밀번호·키(%s)는 이 저장소에 없습니다. 아임웹 위젯의 자리 div(data-cfg)와 설정 줄 두 곳에만 둡니다.'
+                      % ', '.join(k for k, _ in lneed)) if lneed else ''))
         return
 
     src = os.path.join(ROOT, 'src', a.name + '.html')
