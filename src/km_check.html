@@ -2033,7 +2033,7 @@ function readUrlHandoff(){
   const plate = (q.get('plate') || '').replace(/\s+/g,'');
   if(!plate) return null;
   const h = { plate, brand:q.get('brand')||'', model:q.get('model')||'', name:q.get('name')||'', phone:q.get('phone')||'',
-              km:q.get('km')||'', visit:q.get('visit')||'', from:'service_book', ts:Date.now() };
+              km:q.get('km')||'', visit:q.get('visit')||'', from:(q.get('from')==='visit' ? '고객방문 설문' : 'service_book'), ts:Date.now() };
   try{ history.replaceState(null, '', location.pathname); }catch(e){}   // 새로고침 시 재적용 방지
   return h;
 }
@@ -2079,6 +2079,16 @@ async function checkServerDraft(plate){
   await applyDraftState(found.d);
   return true;
 }
+
+/* ── 빌드 표시 — 화면 맨 아래에 작은 글씨로 빌드 번호를 보여 준다 ── */
+window.__S9_KMCHECK_BUILD = '2612b';
+try{
+  const _bm = document.createElement('div');
+  _bm.style.cssText = 'max-width:1180px;margin:0 auto;text-align:right;font-size:10.5px;color:#B8C2BC;padding:6px 4px 14px;';
+  _bm.textContent = '점검 시스템 빌드 2612b · 외부 JS 정상 로드됨';
+  document.body.appendChild(_bm);
+  console.log('[S9] km_check build 2612b loaded');
+}catch(e){}
 </script>
 </body>
 </html>

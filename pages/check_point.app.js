@@ -1151,12 +1151,13 @@ async function mechDelete(id){
    점검 시스템(km_check)이 첫 진입 시 이 키를 읽어 차량번호 조회와 정보 입력을 자동으로 처리합니다. */
 function openKmCheck(id){
   const w = window.open('about:blank','_blank');   // 팝업 차단 방지: 클릭 즉시 창을 확보
+  let _h=null;   // URL 파라미터 인계용 (아래 이동부에서 사용)
   (async()=>{
     try{
       const records=await loadRecords();
       const r=records.find(x=>x.id===id);
       if(r&&r.info){
-        const handoff={
+        const handoff=_h={
           plate:(r.info.plate||'').replace(/\\s+/g,''),
           brand:(r.info.brand||'').trim(),
           model:(r.info.model||'').trim(),
@@ -1175,8 +1176,19 @@ function openKmCheck(id){
         }
       }
     }catch(e){ console.warn('인계 정보 준비 실패:',e); }
-    if(w) w.location='https://s9c.co.kr/km_check';
-    else window.open('https://s9c.co.kr/km_check','_blank');
+    /* URL 파라미터로도 전달 (3중화: URL > 로컬 > 서버) — 점검 시스템은 URL을 최우선으로 읽고
+       주소를 즉시 지우므로, 저장 경로가 어떤 이유로 막혀도 인계가 끊기지 않습니다. */
+    let dest='https://s9c.co.kr/km_check';
+    try{
+      if(_h && _h.plate){
+        dest += '?' + new URLSearchParams({
+          plate:_h.plate, brand:_h.brand||'', model:_h.model||'',
+          km:String(_h.km||''), name:_h.name||'', phone:_h.phone||'', from:'visit'
+        }).toString();
+      }
+    }catch(e){}
+    if(w) w.location=dest;
+    else window.open(dest,'_blank');
   })();
 }
 
